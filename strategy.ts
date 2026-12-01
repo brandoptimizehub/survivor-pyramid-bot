@@ -67,7 +67,7 @@ const LAMPORTS = 1e9;
 const CURVE_FEE = 0.0125;
 
 interface Trade { slot: number; buy: boolean; sol: number; user: string; price: number }
-interface Tape { trades: Trade[]; done: boolean }
+interface Tape { trades: Trade[]; done: boolean; entered: boolean }
 interface Held { opened: number; peak: number; adds: number; lastPrice: number; invested: number; filled: boolean; exiting: boolean }
 
 export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
@@ -80,7 +80,7 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
 
   const tapeOf = (m: Pubkey): Tape => {
     let t = tapes.get(m);
-    if (!t) { t = { trades: [], done: false }; tapes.set(m, t); }
+    if (!t) { t = { trades: [], done: false, entered: false }; tapes.set(m, t); }
     return t;
   };
 
@@ -188,7 +188,7 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
         let want: number;
         if (h === undefined) {
           if (slots <= 1 || held.size >= p.maxMain) continue; // keep one slot for probes
-          if (state.positions.has(mint)) continue;
+          if (state.positions.has(mint) || t.entered) continue; // one entry per coin: no churn
           if (rq < p.minRqSol || rq >= p.exitRqSol * 0.8) continue;
           if (!signal(t, now)) continue;
           want = p.initialSol;
@@ -206,6 +206,7 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Bot {
         free -= amount + tx;
         exposure += amount;
         if (h === undefined) {
+          t.entered = true;
           held.set(mint, { opened: now, peak: 0, adds: 0, lastPrice: price, invested: amount, filled: false, exiting: false });
           slots--;
         } else {
