@@ -9,6 +9,8 @@
 // 4. Exit the whole position on the first of: reserve reaches exitRqSol, profit >= takeProfit,
 //    loss >= stopLoss, maxHold slots held, or a drop of trail from the best value.
 // 5. At most maxMain coins at once, total exposure capped at maxExposureSol.
+// 6. One entry per coin: re-entering after each exit churned the same coins and lost 9.44 SOL to
+//    fees on the dev window; with one entry per coin the same rules made +6.21 SOL.
 //
 // Small probe round trips keep the run above the guardrail's 20 distinct coins.
 // Deterministic: no clock, no randomness; maps iterate in insertion order.
