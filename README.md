@@ -21,3 +21,4 @@ node main.ts
 - `grade-local` on the dev window: net PnL **+6.21 SOL**, 494 fills over 95 coins, max drawdown 0.40, guardrails met.
 - The first version re-entered the same coin after every exit and lost 9.44 SOL to fees and churn; allowing one entry per coin fixed it.
 - `grade-local --stress`: most rebuilt copies of the window lost money (7 of the first 9), so the dev score depends on a few runners. Treat it as a high-variance strategy.
+- Re-graded the final commit after the comment-only change: still +6.21 SOL, guardrails met.
